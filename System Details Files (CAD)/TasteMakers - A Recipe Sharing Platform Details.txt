@@ -1,0 +1,84 @@
+Final Assessment – DIFD
+
+"TasteMakers" - A Recipe Sharing Platform
+
+1. Introduction & Project Scenario
+The goal of this project is to consolidate all the skills you've acquired throughout the program from software design and backend development with PHP to creating a dynamic frontend with React and deploying your work to the web.
+
+The Scenario
+A new startup, "TasteMakers," wants to create a modern, user-friendly web platform for food enthusiasts to share and discover new recipes. They need a developer to build a Minimum Viable Product (MVP) that allows users to view recipes, register for an account, and submit their own creations.
+You are tasked with designing, building, and deploying this platform from scratch.
+
+
+2. Learning Objectives
+By successfully completing this assignment, you will demonstrate your ability to:
+•	Design a full-stack application: Plan user flows, database schemas, and API structures.
+•	Develop a RESTful API: Build a secure and functional backend using PHP to manage data.
+•	Build a modern frontend: Create a dynamic and interactive single-page application (SPA) using React.
+•	Integrate frontend and backend: Connect the React application to the PHP API to fetch and submit data.
+•	Deploy a full-stack application: Host the frontend on Vercel and the backend on a suitable PHP hosting service.
+
+
+3. Project Requirements & Tasks
+This project is divided into four main phases. You must complete all phases.
+
+Phase 1: Software Design & Planning (15%)
+Create a single design document (e.g., a PDF or Google Doc) that includes the following:
+1.	User Stories: Write at least four key user stories.
+o	Example: "As a guest, I want to see a list of all recipes on the homepage so I can browse what's available."
+2.	Database Schema: Design the necessary SQL database tables. At a minimum, you'll likely need users and recipes. Define the columns, data types (e.g., VARCHAR(255), TEXT, INT, TIMESTAMP), and relationships.
+3.	API Endpoint Plan: List the API endpoints your application will need. Specify the HTTP method (GET, POST), the URL path, and a brief description of what each endpoint does.
+o	Example: POST /api/register - Creates a new user account.
+4.	Wireframes: Create simple, low-fidelity wireframes (sketches or digital drawings) for the following pages:
+o	Homepage (Recipe Gallery)
+o	Recipe Detail Page
+o	Add New Recipe Form
+
+Phase 2: Backend Development with PHP (35%)
+Create a RESTful API using PHP to handle the application's data and logic.
+1.	Database Setup: Create the database and tables based on the schema you designed.
+2.	API Endpoints: Implement the following PHP endpoints:
+o	GET /api/recipes: Fetches a list of all recipes.
+o	GET /api/recipes/{id}: Fetches the details of a single recipe by its ID.
+o	POST /api/recipes: Allows a logged-in user to add a new recipe to the database. This route should be protected (i.e., require authentication).
+o	POST /api/register: Handles new user registration. Remember to hash passwords before saving them.
+o	POST /api/login: Authenticates a user and returns a token or starts a session to manage their logged-in state.
+3.	Validation: Implement server-side validation to ensure that data submitted to your API (e.g., new recipes, user registrations) is clean and complete.
+
+Phase 3: Frontend Development with React (35%)
+Build the user interface for "TasteMakers" using React.
+1.	Project Setup: Create a new React project using a tool like Vite or Create React App.
+2.	Component-Based Architecture: Break down the UI into reusable components (e.g., Navbar, RecipeCard, RecipeForm, Layout).
+3.	Routing: Use a library like React Router to create different pages for:
+o	Homepage (displays all RecipeCards)
+o	A page to view a single recipe's full details.
+o	Login and Registration pages.
+o	A protected page for adding a new recipe (only accessible to logged-in users).
+4.	API Integration: Use the fetch API or a library like axios to make requests to your PHP backend to get and post data.
+5.	State Management: Use React hooks (useState, useEffect, useContext) to manage application state, such as the list of recipes, user authentication status, and form inputs.
+6.	Styling & Responsiveness: Use CSS to create a clean, modern, and visually appealing design. Your application must be responsive and usable on both desktop and mobile screen sizes.
+ 
+Phase 4: Deployment (15%)
+Make your application accessible on the internet.
+1.	Backend Deployment: Deploy your PHP application to a suitable hosting provider (e.g., a shared hosting service like Infinity Free, Heroku, DigitalOcean). You must provide the live URL of your API.
+2.	Frontend Deployment: Deploy your React application to Vercel. Vercel offers a simple, git-based workflow that is perfect for modern frontend applications.
+3.	Final Integration: Ensure your deployed frontend on Vercel successfully communicates with your live PHP API. You may need to configure CORS (Cross-Origin Resource Sharing) on your PHP backend to allow requests from your Vercel domain.
+
+
+4. Submission Guidelines
+Please submit the following as a single submission:
+1.	A Design Document: The PDF or shared document link from Phase 1.
+2.	GitHub Repository Link: A link to a public GitHub repository containing two sub-folders: /frontend for the React code and /backend for the PHP code. The repository must have a README.md file with instructions on how to run the project locally.
+3.	Live URLs:
+o	The URL of your deployed React application on Vercel.
+o	The base URL of your live PHP API.
+ 
+
+5. Evaluation Criteria
+Your project will be evaluated based on the following criteria:
+•	Completion of Requirements (40%): Were all specified features in each phase implemented?
+•	Functionality (25%): Does the application work as expected? Are there bugs? Is the API integration seamless?
+•	Code Quality (15%): Is the code well-organized, readable, and maintainable? Is there a clear separation of concerns?
+•	Design & UX (10%): Is the user interface clean, intuitive, and responsive?
+•	Deployment (10%): Are both the frontend and backend successfully deployed and communicating correctly?
+
