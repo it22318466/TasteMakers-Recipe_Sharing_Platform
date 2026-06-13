@@ -5,12 +5,12 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
-      // Verify token and get user data
       authApi
         .getCurrentUser()
         .then((response) => {
@@ -20,14 +20,15 @@ export const AuthProvider = ({ children }) => {
           localStorage.removeItem("token");
         })
         .finally(() => {
-          setLoading(false);
+          setInitialLoading(false);
         });
     } else {
-      setLoading(false);
+      setInitialLoading(false);
     }
   }, []);
 
   const login = async (credentials) => {
+    setLoading(true);
     try {
       const response = await authApi.login(credentials);
       const { token, user } = response.data;
@@ -37,12 +38,15 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error("Login failed:", error);
       throw error;
+    } finally {
+      setLoading(false);
     }
   };
 
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
+    setLoading(false);
   };
 
   const value = {
@@ -51,11 +55,12 @@ export const AuthProvider = ({ children }) => {
     login,
     logout,
     isAuthenticated: !!user,
+    isAdmin: user?.role === "admin",
   };
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {!initialLoading && children}
     </AuthContext.Provider>
   );
 };

@@ -127,6 +127,12 @@ export const favoritesApi = {
   check: (recipeId) => api.get(`/favorites/check/${recipeId}`),
 };
 
+// Users API (admin)
+export const usersApi = {
+  getAll: () => api.get("/users"),
+  updateRole: (id, role) => api.put(`/users/${id}/role`, { role }),
+};
+
 // Add response interceptor for error handling
 api.interceptors.response.use(
   (response) => response,

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { ArrowBackIcon } from "@chakra-ui/icons";
 import { recipesApi } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import {
   Box,
   Heading,
@@ -66,6 +67,7 @@ const RecipeDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
+  const { user } = useAuth();
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -110,11 +112,11 @@ const RecipeDetailPage = () => {
         setLoading(true);
         const response = await recipesApi.getById(id);
 
-        if (!response || !response.data) {
+        if (!response || !response.data || !response.data.data) {
           throw new Error("No recipe data received");
         }
 
-        const recipeData = response.data;
+        const recipeData = response.data.data;
         setRecipe(recipeData);
         setServings(recipeData.servings || 1);
         // Check if recipe is in favorites (you'll need to implement this endpoint)
@@ -736,6 +738,16 @@ const RecipeDetailPage = () => {
 
           {/* User Actions */}
           <Flex justify="center" mt={12} gap={4} flexWrap="wrap">
+            {user && (user.role === "admin" || recipe?.user_id === user.id) && (
+              <Button
+                leftIcon={<ArrowBackIcon />}
+                colorScheme="teal"
+                variant="solid"
+                onClick={() => navigate(`/recipes/${id}/edit`)}
+              >
+                Edit Recipe
+              </Button>
+            )}
             <Button
               leftIcon={<FaRegBookmark />}
               colorScheme="yellow"

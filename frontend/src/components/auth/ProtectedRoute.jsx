@@ -1,14 +1,29 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { Spinner, Center } from "@chakra-ui/react";
 
-const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem('token');
-  
-  if (!token) {
-    // User is not authenticated, redirect to login
-    return <Navigate to="/login" replace />;
+const ProtectedRoute = ({ children, requireAdmin = false }) => {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <Center py={20}>
+        <Spinner size="xl" />
+      </Center>
+    );
   }
 
-  // User is authenticated, render the protected component
+  if (!user) {
+    // Not authenticated: redirect to login and preserve intended path
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  if (requireAdmin && (user.role ?? "user") !== "admin") {
+    // Authenticated but not an admin
+    return <Navigate to="/" replace />;
+  }
+
   return children;
 };
 

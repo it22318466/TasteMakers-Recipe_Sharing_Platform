@@ -29,10 +29,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 // Error handler function
-function handleError($errno, $errstr, $errfile, $errline) {
+function handleError($errno, $errstr, $errfile, $errline)
+{
     $error_message = "Error [$errno] $errstr in $errfile on line $errline";
     error_log($error_message);
-    
+
     if (PHP_SAPI !== 'cli') {
         http_response_code(500);
         header('Content-Type: application/json');
@@ -48,7 +49,7 @@ function handleError($errno, $errstr, $errfile, $errline) {
     } else {
         echo "$error_message\n";
     }
-    
+
     // Don't execute PHP internal error handler
     return true;
 }
@@ -57,10 +58,10 @@ function handleError($errno, $errstr, $errfile, $errline) {
 set_error_handler('handleError');
 
 // Set exception handler
-set_exception_handler(function($e) {
+set_exception_handler(function ($e) {
     $error_message = "Uncaught Exception: " . $e->getMessage() . " in " . $e->getFile() . " on line " . $e->getLine();
     error_log($error_message . "\n" . $e->getTraceAsString());
-    
+
     if (PHP_SAPI !== 'cli') {
         http_response_code(500);
         header('Content-Type: application/json');
@@ -77,7 +78,7 @@ set_exception_handler(function($e) {
         echo "$error_message\n";
         echo $e->getTraceAsString() . "\n";
     }
-    
+
     exit(1);
 });
 
@@ -120,11 +121,11 @@ if ($endpoint === '/test-db') {
         require_once 'config/Database.php';
         $database = new Database();
         $db = $database->getConnection();
-        
+
         // Test query
         $stmt = $db->query('SELECT 1 as test');
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        
+
         echo json_encode([
             'status' => 'success',
             'database' => 'Connection successful',
@@ -159,11 +160,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $endpoint === '/register') {
     exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && $endpoint === '/me') {
+    try {
+        $userId = $auth->authenticate();
+        $authController->getCurrentUser();
+    } catch (Exception $e) {
+        http_response_code(401);
+        echo json_encode(['error' => $e->getMessage()]);
+    }
+    exit;
+}
+
 // Protected routes (require authentication)
 try {
     // Skip auth for public routes
     $publicRoutes = ['/login', '/register', '/'];
-    if (!in_array($endpoint, $publicRoutes)) {
+    $isPublicRoute = in_array($endpoint, $publicRoutes);
+
+    if (!$isPublicRoute) {
+        if ($endpoint === '/recipes' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+            $isPublicRoute = true;
+        }
+
+        if (preg_match('#^/recipes/\d+$#', $endpoint) && $_SERVER['REQUEST_METHOD'] === 'GET') {
+            $isPublicRoute = true;
+        }
+    }
+
+    if (!$isPublicRoute) {
         $userId = $auth->authenticate();
     }
 } catch (Exception $e) {
@@ -172,18 +196,66 @@ try {
     exit;
 }
 
+// Admin user management endpoints
+if ($endpoint === '/users' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    require_once 'controllers/UserController.php';
+    $uc = new UserController();
+    $uc->listUsers();
+    exit;
+}
+
+if (preg_match('#^/users/(\d+)/role$#', $endpoint, $matches)) {
+    $userIdParam = $matches[1];
+    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+        $data = json_decode(file_get_contents('php://input'), true);
+        require_once 'controllers/UserController.php';
+        $uc = new UserController();
+        $uc->updateUserRole($userIdParam, $data);
+        exit;
+    } else {
+        http_response_code(405);
+        header('Allow: PUT');
+        echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
+        exit;
+    }
+}
+
 // Route the request
+if (preg_match('#^/recipes/(\d+)$#', $endpoint, $matches)) {
+    $recipeId = $matches[1];
+    require_once 'controllers/RecipeController.php';
+    $controller = new RecipeController();
+
+    switch ($_SERVER['REQUEST_METHOD']) {
+        case 'GET':
+            $controller->getRecipe($recipeId);
+            break;
+        case 'PUT':
+            $data = json_decode(file_get_contents('php://input'), true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'message' => 'Invalid JSON']);
+                break;
+            }
+            $controller->updateRecipe($recipeId, $data);
+            break;
+        default:
+            http_response_code(405);
+            header('Allow: GET, PUT, OPTIONS');
+            echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
+    }
+    exit;
+}
+
 switch ($endpoint) {
     case '/':
         echo json_encode(['status' => 'success', 'message' => 'API is running']);
         break;
-        
-    // test-db endpoint is now handled above with other public routes
-        
+
     case '/recipes':
         require_once 'controllers/RecipeController.php';
         $controller = new RecipeController();
-        
+
         switch ($_SERVER['REQUEST_METHOD']) {
             case 'GET':
                 $controller->getAllRecipes();
@@ -203,7 +275,7 @@ switch ($endpoint) {
                 echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
         }
         break;
-        
+
     default:
         http_response_code(404);
         echo json_encode(['status' => 'error', 'message' => 'Endpoint not found']);

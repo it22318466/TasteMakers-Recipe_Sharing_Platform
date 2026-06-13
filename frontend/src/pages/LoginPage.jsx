@@ -13,7 +13,7 @@ import {
   useToast,
 } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
-import { authApi } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
 const LoginPage = () => {
   const [formData, setFormData] = useState({
@@ -32,21 +32,26 @@ const LoginPage = () => {
     }));
   };
 
+  const { login } = useAuth();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       setIsLoading(true);
-      const response = await authApi.login(formData);
-      const { token, user } = response.data;
+      const user = await login(formData);
 
-      localStorage.setItem("token", token);
       toast({
         title: "Login successful",
         status: "success",
         duration: 3000,
         isClosable: true,
       });
-      navigate("/");
+
+      if (user.role === "admin") {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/");
+      }
     } catch (error) {
       const errorMessage =
         error.response?.data?.error || "Login failed. Please try again.";
@@ -108,6 +113,16 @@ const LoginPage = () => {
             style={{ color: "#4299E1", textDecoration: "underline" }}
           >
             Register
+          </Link>
+        </Text>
+
+        <Text fontSize="sm" color="gray.600">
+          Admin?{" "}
+          <Link
+            to="/admin/login"
+            style={{ color: "#4299E1", textDecoration: "underline" }}
+          >
+            Admin Login
           </Link>
         </Text>
       </VStack>

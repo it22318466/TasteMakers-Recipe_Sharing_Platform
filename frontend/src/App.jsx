@@ -10,6 +10,7 @@ import {
   ChakraProvider,
   Container,
   Heading,
+  Text,
   useColorModeValue,
 } from "@chakra-ui/react";
 import theme from "./theme";
@@ -25,7 +26,14 @@ import RegisterPage from "./pages/RegisterPage";
 import RecipesListPage from "./pages/RecipesListPage";
 import RecipeDetailPage from "./pages/RecipeDetailPage";
 import AddRecipePage from "./pages/AddRecipePage";
+import EditRecipePage from "./pages/EditRecipePage";
 import UserProfilePage from "./pages/UserProfilePage";
+import AdminUsersPage from "./pages/AdminUsersPage";
+import AdminLoginPage from "./pages/AdminLoginPage";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminRecipesPage from "./pages/AdminRecipesPage";
+import AdminAnalyticsPage from "./pages/AdminAnalyticsPage";
+import AdminSettingsPage from "./pages/AdminSettingsPage";
 
 const router = createBrowserRouter(
   [
@@ -64,9 +72,21 @@ const router = createBrowserRouter(
     {
       path: "/recipes/:id",
       element: (
-        <Layout>
-          <RecipeDetailPage />
-        </Layout>
+        <ProtectedRoute>
+          <Layout>
+            <RecipeDetailPage />
+          </Layout>
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: "/recipes/:id/edit",
+      element: (
+        <ProtectedRoute>
+          <Layout>
+            <EditRecipePage />
+          </Layout>
+        </ProtectedRoute>
       ),
     },
     {
@@ -85,6 +105,64 @@ const router = createBrowserRouter(
         <ProtectedRoute>
           <Layout>
             <UserProfilePage />
+          </Layout>
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: "/admin/login",
+      element: (
+        <Layout>
+          <AdminLoginPage />
+        </Layout>
+      ),
+    },
+    {
+      path: "/admin/dashboard",
+      element: (
+        <ProtectedRoute requireAdmin>
+          <Layout>
+            <AdminDashboard />
+          </Layout>
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: "/admin/users",
+      element: (
+        <ProtectedRoute requireAdmin>
+          <Layout>
+            <AdminUsersPage />
+          </Layout>
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: "/admin/recipes",
+      element: (
+        <ProtectedRoute requireAdmin>
+          <Layout>
+            <AdminRecipesPage />
+          </Layout>
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: "/admin/analytics",
+      element: (
+        <ProtectedRoute requireAdmin>
+          <Layout>
+            <AdminAnalyticsPage />
+          </Layout>
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: "/admin/settings",
+      element: (
+        <ProtectedRoute requireAdmin>
+          <Layout>
+            <AdminSettingsPage />
           </Layout>
         </ProtectedRoute>
       ),
