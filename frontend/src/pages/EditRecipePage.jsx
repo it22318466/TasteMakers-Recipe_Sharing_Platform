@@ -16,6 +16,8 @@ import {
   useToast,
   Spinner,
   Container,
+  Image as ChakraImage,
+  VStack,
 } from "@chakra-ui/react";
 import { recipesApi } from "../services/api";
 
@@ -34,6 +36,10 @@ export default function EditRecipePage() {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [recipeImage, setRecipeImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [recipeData, setRecipeData] = useState(null);
 
   useEffect(() => {
     const fetchRecipe = async () => {
@@ -43,6 +49,11 @@ export default function EditRecipePage() {
 
         if (!recipe) {
           throw new Error("Recipe not found");
+        }
+
+        setRecipeData(recipe);
+        if (recipe.image_url) {
+          setImagePreview(recipe.image_url);
         }
 
         setFormData({
@@ -85,6 +96,33 @@ export default function EditRecipePage() {
     }));
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Validate file type
+    const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+    if (!allowedTypes.includes(file.type)) {
+      toast({
+        title: "Invalid image type",
+        description: "Please upload a JPEG, PNG, or GIF image",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
+    setRecipeImage(file);
+
+    // Create preview
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImagePreview(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -99,12 +137,38 @@ export default function EditRecipePage() {
 
       await recipesApi.update(id, updateData);
 
-      toast({
-        title: "Recipe updated",
-        status: "success",
-        duration: 3000,
-        isClosable: true,
-      });
+      // Upload image if a new one was selected
+      if (recipeImage) {
+        setUploadingImage(true);
+        try {
+          await recipesApi.uploadImage(id, recipeImage);
+          toast({
+            title: "Recipe updated with new image",
+            status: "success",
+            duration: 3000,
+            isClosable: true,
+          });
+        } catch (imageError) {
+          console.error("Image upload error:", imageError);
+          toast({
+            title: "Recipe updated but image upload failed",
+            description: "You can try uploading the image again later",
+            status: "warning",
+            duration: 4000,
+            isClosable: true,
+          });
+        } finally {
+          setUploadingImage(false);
+        }
+      } else {
+        toast({
+          title: "Recipe updated",
+          status: "success",
+          duration: 3000,
+          isClosable: true,
+        });
+      }
+
       navigate(`/recipes/${id}`);
     } catch (error) {
       toast({
@@ -229,13 +293,33 @@ export default function EditRecipePage() {
           </NumberInput>
         </FormControl>
 
+        <FormControl id="recipeImage" mb={6}>
+          <FormLabel>Recipe Image</FormLabel>
+          <VStack spacing={4} align="flex-start">
+            {imagePreview && (
+              <ChakraImage
+                src={imagePreview}
+                alt="Recipe preview"
+                maxH="200px"
+                borderRadius="md"
+              />
+            )}
+            <Input
+              type="file"
+              accept="image/jpeg,image/png,image/gif"
+              onChange={handleImageChange}
+              disabled={uploadingImage}
+            />
+          </VStack>
+        </FormControl>
+
         <Button
           type="submit"
           colorScheme="blue"
           size="lg"
           width="100%"
-          isLoading={saving}
-          loadingText="Saving..."
+          isLoading={saving || uploadingImage}
+          loadingText={uploadingImage ? "Uploading image..." : "Saving..."}
         >
           Save Changes
         </Button>

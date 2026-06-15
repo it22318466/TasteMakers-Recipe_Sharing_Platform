@@ -32,6 +32,19 @@ export const authApi = {
   getCurrentUser: () => api.get("/me"),
 };
 
+export const getRecipeImageUrl = (imageUrl) => {
+  if (!imageUrl) return null;
+  if (/^https?:\/\//i.test(imageUrl)) {
+    return imageUrl;
+  }
+
+  const backendApiUrl =
+    import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+  const backendBaseUrl = backendApiUrl.replace(/\/api\/?$/, "");
+
+  return `${backendBaseUrl}${imageUrl}`;
+};
+
 // Mock data for development
 const mockRecipes = [
   {
@@ -105,11 +118,10 @@ export const recipesApi = {
   uploadImage: (id, file) => {
     const formData = new FormData();
     formData.append("image", file);
-    return api.post(`/recipes/${id}/image`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
+    // Use raw axios.post to avoid instance default JSON header interfering
+    const token = localStorage.getItem("token");
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    return axios.post(`${API_URL}/recipes/${id}/image`, formData, { headers });
   },
 };
 

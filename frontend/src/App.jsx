@@ -7,13 +7,12 @@ import {
 import {
   Box,
   Button,
-  ChakraProvider,
   Container,
   Heading,
   Text,
   useColorModeValue,
 } from "@chakra-ui/react";
-import theme from "./theme";
+import { AuthProvider } from "./context/AuthContext";
 
 // Components
 import Layout from "./components/layout/Layout";
@@ -211,6 +210,10 @@ const router = createBrowserRouter(
   },
 );
 
-const App = () => <RouterProvider router={router} />;
+const App = () => (
+  <AuthProvider>
+    <RouterProvider router={router} />
+  </AuthProvider>
+);
 
 export default App;

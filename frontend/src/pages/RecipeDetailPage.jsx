@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { ArrowBackIcon } from "@chakra-ui/icons";
-import { recipesApi } from "../services/api";
+import { recipesApi, getRecipeImageUrl } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import {
   Box,
@@ -311,7 +311,7 @@ const RecipeDetailPage = () => {
         <Box position="relative">
           <Image
             src={
-              recipe.image ||
+              getRecipeImageUrl(recipe.image_url) ||
               "https://via.placeholder.com/1200x600?text=No+Image"
             }
             alt={recipe.title}

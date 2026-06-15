@@ -14,9 +14,11 @@ import {
   NumberIncrementStepper,
   NumberDecrementStepper,
   useToast,
+  Image as ChakraImage,
+  VStack,
 } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
-import api from "../services/api";
+import api, { recipesApi } from "../services/api";
 
 export default function AddRecipePage() {
   const [formData, setFormData] = useState({
@@ -28,7 +30,10 @@ export default function AddRecipePage() {
     cook_time: 0,
     servings: 1,
   });
+  const [recipeImage, setRecipeImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -47,6 +52,33 @@ export default function AddRecipePage() {
     });
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Validate file type
+    const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+    if (!allowedTypes.includes(file.type)) {
+      toast({
+        title: "Invalid image type",
+        description: "Please upload a JPEG, PNG, or GIF image",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
+    setRecipeImage(file);
+
+    // Create preview
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImagePreview(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -59,13 +91,52 @@ export default function AddRecipePage() {
           .filter((i) => i.trim() !== ""),
       };
 
-      await api.post("/recipes", recipeData);
-      toast({
-        title: "Recipe created",
-        status: "success",
-        duration: 3000,
-        isClosable: true,
-      });
+      const response = await api.post("/recipes", recipeData);
+      const recipeId = response.data?.data?.id;
+
+      // Upload image if one was selected
+      if (recipeImage) {
+        // If recipeId missing, the recipe saved but we can't upload image
+        if (!recipeId) {
+          toast({
+            title: "Recipe created but image upload failed",
+            description: "You can try uploading the image again later",
+            status: "warning",
+            duration: 4000,
+            isClosable: true,
+          });
+        } else {
+          setUploadingImage(true);
+          try {
+            await recipesApi.uploadImage(recipeId, recipeImage);
+            toast({
+              title: "Recipe created with image",
+              status: "success",
+              duration: 3000,
+              isClosable: true,
+            });
+          } catch (imageError) {
+            console.error("Image upload error:", imageError);
+            toast({
+              title: "Recipe created but image upload failed",
+              description: "You can try uploading the image again later",
+              status: "warning",
+              duration: 4000,
+              isClosable: true,
+            });
+          } finally {
+            setUploadingImage(false);
+          }
+        }
+      } else {
+        toast({
+          title: "Recipe created",
+          status: "success",
+          duration: 3000,
+          isClosable: true,
+        });
+      }
+
       navigate("/");
     } catch (error) {
       toast({
@@ -182,13 +253,33 @@ export default function AddRecipePage() {
           </NumberInput>
         </FormControl>
 
+        <FormControl id="recipeImage" mb={6}>
+          <FormLabel>Recipe Image</FormLabel>
+          <VStack spacing={4} align="flex-start">
+            {imagePreview && (
+              <ChakraImage
+                src={imagePreview}
+                alt="Recipe preview"
+                maxH="200px"
+                borderRadius="md"
+              />
+            )}
+            <Input
+              type="file"
+              accept="image/jpeg,image/png,image/gif"
+              onChange={handleImageChange}
+              disabled={uploadingImage}
+            />
+          </VStack>
+        </FormControl>
+
         <Button
           type="submit"
           colorScheme="blue"
           size="lg"
           width="100%"
-          isLoading={loading}
-          loadingText="Saving..."
+          isLoading={loading || uploadingImage}
+          loadingText={uploadingImage ? "Uploading image..." : "Saving..."}
         >
           Save Recipe
         </Button>

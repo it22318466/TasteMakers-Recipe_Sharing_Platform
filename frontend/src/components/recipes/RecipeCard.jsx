@@ -19,6 +19,7 @@ import {
   FaUtensils,
 } from "react-icons/fa";
 import { useState } from "react";
+import { getRecipeImageUrl } from "../../services/api";
 
 export default function RecipeCard({ recipe }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -74,7 +75,8 @@ export default function RecipeCard({ recipe }) {
       <Box position="relative" h="200px" overflow="hidden">
         <Image
           src={
-            recipe.image || "https://via.placeholder.com/400x200?text=No+Image"
+            getRecipeImageUrl(recipe.image_url) ||
+            "https://via.placeholder.com/400x200?text=No+Image"
           }
           alt={recipe.title}
           w="100%"

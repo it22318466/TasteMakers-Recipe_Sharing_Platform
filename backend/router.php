@@ -221,6 +221,21 @@ if (preg_match('#^/users/(\d+)/role$#', $endpoint, $matches)) {
 }
 
 // Route the request
+if (preg_match('#^/recipes/(\d+)/image$#', $endpoint, $matches)) {
+    $recipeId = $matches[1];
+    require_once 'controllers/RecipeController.php';
+    $controller = new RecipeController();
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $controller->uploadRecipeImage($recipeId);
+    } else {
+        http_response_code(405);
+        header('Allow: POST, OPTIONS');
+        echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
+    }
+    exit;
+}
+
 if (preg_match('#^/recipes/(\d+)$#', $endpoint, $matches)) {
     $recipeId = $matches[1];
     require_once 'controllers/RecipeController.php';
